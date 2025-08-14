@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Retro Mario Bros — Tablero del equipo</title>
+  <style>
+    :root{
+      --bg:#8bd3ff; --ground:#6fcf97; --panel:#fffef9; --accent:#ffcc00;
+      --card:#ffffffcc; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      background: url('img/eafd005798f8eb89ab89cde9cbd65da3.jpg') center/cover no-repeat fixed;
+      background-color: #8bd3ff; /* Fallback color */
+    }
+    .wrap{
+      max-width:1100px;
+      margin:20px auto;
+      padding:18px;
+      background-color:rgba(255,255,255,0.85);
+      border-radius:12px;
+      box-shadow:0 0 20px rgba(0,0,0,0.2);
+    }
+
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:1.6rem;color:#e71d36;text-shadow:1px 1px 0 #fff;}
+    p.lead{margin:0;color:#234;padding-top:4px}
+
+    .map{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .zone{
+      background-size:cover;
+      background-position:center;
+      padding:14px;
+      border-radius:12px;
+      min-height:220px;
+      box-shadow:0 8px 18px rgba(2,20,40,0.15);
+      position:relative;
+      overflow:hidden;
+      background-color: rgba(255,255,255,0.9); /* Fondo más sólido para mejor legibilidad */
+    }
+    .zone h2{
+      margin:0 0 8px 0;
+      font-size:1.05rem;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      position:relative;
+      z-index:1;
+      padding-right: 50px; /* Espacio para el botón */
+      white-space: normal; /* Permite que el texto se ajuste */
+      word-break: break-word; /* Rompe palabras largas */
+    }
+    .zone .emoji{font-size:1.4rem}
+    .zone .add{
+      position:absolute;
+      right:12px;
+      top:12px;
+      background:var(--accent);
+      border:none;
+      padding:6px 8px;
+      border-radius:8px;
+      cursor:pointer;
+      z-index:2;
+      font-weight:bold;
+      width: auto; /* Ancho automático según contenido */
+      min-width: 70px; /* Ancho mínimo para evitar que sea muy pequeño */
+    }
+
+    /* Fondo específico para cada zona */
+    #goombas{background-image:url('779px-Goomba_-_MarioPartyStarRush.png')}
+    #powerups{background-image:url('SuperMushroomArt.png')}
+    #estrella{background-image:url('https://www.mariowiki.com/images/thumb/0/02/MPSS_Star.png/600px-MPSS_Star.png')}
+    #castillo{background-image:url('https://www.mariowiki.com/images/thumb/9/9c/PeachsCastleMK8.png/600px-PeachsCastleMK8.png')}
+
+    .cards{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:8px;
+      position:relative;
+      z-index:1
+    }
+    .card{
+      background:rgba(255,255,255,0.9);
+      padding:10px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,0.08);
+      display:flex;
+      gap:10px;
+      align-items:flex-start
+    }
+    .avatar{
+      width:36px;
+      height:36px;
+      border-radius:8px;
+      background:rgba(255,255,255,0.8);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px
+    }
+    .meta{font-size:12px;color:#666}
+
+    footer{margin-top:18px;display:flex;gap:8px;align-items:center}
+    button.primary{
+      background:#e71d36;
+      color:white;
+      padding:8px 12px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      font-weight:bold
+    }
+    button.ghost{
+      background:#fff;
+      padding:8px 12px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      cursor:pointer
+    }
+
+    /* modal */
+    .modal-back{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:100
+    }
+    .modal{
+      background:white;
+      padding:18px;
+      border-radius:12px;
+      width:420px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25);
+      background:linear-gradient(135deg,#fff 0%,#f0f0f0 100%)
+    }
+    .modal h3{margin:0 0 10px;color:#e71d36}
+    .form-row{
+      display:flex;
+      gap:8px;
+      margin-bottom:10px
+    }
+    .form-row input, .form-row select, textarea{
+      flex:1;
+      padding:8px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background-color:#fff
+    }
+    textarea{min-height:84px}
+
+    .small{font-size:12px;color:#555}
+
+    /* animations */
+    .sparkle{
+      position:absolute;
+      right:12px;
+      bottom:12px;
+      font-size:28px;
+      opacity:0.9;
+      transform:translateY(0);
+      animation:float 2s ease-in-out infinite;
+      z-index:1
+    }
+    @keyframes float{
+      0%{transform:translateY(0)}
+      50%{transform:translateY(-6px)}
+      100%{transform:translateY(0)}
+    }
+
+    /* emoji picker */
+    .emoji-container{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-bottom:10px;
+      max-height:120px;
+      overflow-y:auto;
+      padding:5px;
+      background:#f5f5f5;
+      border-radius:8px
+    }
+    .emoji-option{
+      font-size:20px;
+      cursor:pointer;
+      padding:5px;
+      border-radius:5px
+    }
+    .emoji-option:hover{background:#e71d36;color:white}
+
+    /* responsive */
+    @media(max-width:800px){
+      .map{grid-template-columns:repeat(2,1fr)}
+      .modal{width:92%}
+    }
+    @media(max-width:420px){
+      .map{grid-template-columns:1fr)}
+      .zone h2{font-size:0.9rem} /* Tamaño de fuente más pequeño en móviles */
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='42' height='42'><rect rx='8' width='42' height='42' fill='%23e71d36'/><text x='50%' y='55%' font-size='20' text-anchor='middle' fill='%23fff' font-family='Arial'>M</text></svg>" alt="logo" style="height:44px">
+      <div>
+        <h1>Retro Mario Bros — Tablero del equipo</h1>
+        <p class="lead">Haz clic en una zona para agregar tu tarjetita.</p>
+      </div>
+    </header>
+
+    <div class="map">
+      <section class="zone" id="goombas" data-key="goombas">
+        <h2><span class="emoji">🧱</span> Goombas — ¿Qué obstáculos tuvimos esta sprint?</h2>
+        <button class="add" data-action="open" data-key="goombas">+ Añadir</button>
+        <div class="cards" id="list-goombas"></div>
+        <div class="sparkle">💥</div>
+      </section>
+
+      <section class="zone" id="powerups" data-key="powerups">
+        <h2><span class="emoji">🍄</span> Power-Ups — ¿Qué herramientas, personas o ideas nos ayudaron?</h2>
+        <button class="add" data-action="open" data-key="powerups">+ Añadir</button>
+        <div class="cards" id="list-powerups"></div>
+        <div class="sparkle">✨</div>
+      </section>
+
+      <section class="zone" id="estrella" data-key="estrella">
+        <h2><span class="emoji">⭐</span> Estrella — ¿Qué nos dio invulnerabilidad o un boost?</h2>
+        <button class="add" data-action="open" data-key="estrella">+ Añadir</button>
+        <div class="cards" id="list-estrella"></div>
+        <div class="sparkle">🌟</div>
+      </section>
+
+      <section class="zone" id="castillo" data-key="castillo">
+        <h2><span class="emoji">🏰</span> Castillo — ¿Qué objetivo alcanzamos?</h2>
+        <button class="add" data-action="open" data-key="castillo">+ Añadir</button>
+        <div class="cards" id="list-castillo"></div>
+        <div class="sparkle">🏁</div>
+      </section>
+    </div>
+
+    <footer>
+      <button class="primary" id="exportBtn">Exportar JSON</button>
+      <button class="ghost" id="importBtn">Importar JSON</button>
+    </footer>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-back" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">Añadir tarjeta</h3>
+      <div class="form-row">
+        <select id="roleSelect" title="rol">
+          <option value="back">Back</option>
+          <option value="front">Front</option>
+          <option value="qa">QA</option>
+          <option value="analista">Analista</option>
+          <option value="scrum">Scrum Master</option>
+        </select>
+        <input id="avatarInput" placeholder="Avatar (emoji)" maxlength="2" style="display:none" />
+      </div>
+      
+      <div style="margin-bottom:10px">
+        <div class="small">Selecciona un emoji:</div>
+        <div class="emoji-container" id="emojiPicker">
+          <!-- Emojis will be added by JavaScript -->
+        </div>
+      </div>
+      
+      <div style="margin-bottom:10px">
+        <input id="titleInput" placeholder="Resumen corto (ej: Deploy falló)" />
+      </div>
+      <div style="margin-bottom:10px">
+        <textarea id="descInput" placeholder="Detalles / propuesta de mejora"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="ghost" id="cancelBtn">Cancelar</button>
+        <button class="primary" id="saveBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" style="display:none" accept="application/json">
+
+  <script>
+    // Simple local-storage backed retro board
+    const KEYS = ['goombas','powerups','estrella','castillo']
+    const storageKey = 'retro_mario_v1'
+    let currentZone = null
+    
+    // Popular emojis for avatars
+    const commonEmojis = ['👨‍💻', '👩‍💻', '🧑‍💻', '👨‍🔧', '👩‍🔧', '🧑‍🔧', '🐞', '🦸', '🦹', '🧙', '🧚', '🧛', '🧜', '🧝', '🧞', '🧟', '🤖', '👾', '🦊', '🐻', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦉', '🦄', '🐲', '🌞', '🌚', '⭐', '🌟', '🌈', '🔥', '💧', '🍄', '🌻', '⚡', '🎮', '👑', '🎯', '🧩', '🛡️', '⚔️', '🔧', '🔨', '💣', '🧨', '💊', '💉', '🧪', '🔬', '🔭', '📡', '💻', '📱', '🎧', '📷', '🎨', '🧭', '⏱️', '🔑', '🧲', '🧿', '🛠️', '🗝️'];
+
+    function readState(){
+      try{
+        const raw = localStorage.getItem(storageKey)
+        if(!raw) return {goombas:[],powerups:[],estrella:[],castillo:[]}
+        return JSON.parse(raw)
+      }catch(e){console.error(e);return {goombas:[],powerups:[],estrella:[],castillo:[]}}
+    }
+    function saveState(s){localStorage.setItem(storageKey,JSON.stringify(s))}
+
+    function render(){
+      const s = readState()
+      KEYS.forEach(k=>{
+        const container = document.getElementById('list-'+k)
+        container.innerHTML = ''
+        s[k].forEach((c,idx)=>{
+          const el = document.createElement('div'); el.className='card'
+          el.innerHTML = `
+            <div class='avatar'>${escapeHtml(c.avatar||'👤')}</div>
+            <div style='flex:1'>
+              <div style='display:flex;justify-content:space-between;align-items:center'>
+                <strong>${escapeHtml(c.title||'Sin título')}</strong>
+                <small class='meta'>${escapeHtml(c.role||'')}</small>
+              </div>
+              <div class='small'>${escapeHtml(c.desc||'')}</div>
+            </div>
+          `
+          // add remove button
+          const rm = document.createElement('button'); rm.textContent='🗑️'; rm.title='Eliminar'; rm.style='margin-left:8px;border:none;background:transparent;cursor:pointer'
+          rm.addEventListener('click',()=>{ if(confirm('Eliminar esta tarjeta?')){ s[k].splice(idx,1); saveState(s); render(); } })
+          el.appendChild(rm)
+          container.appendChild(el)
+        })
+      })
+    }
+
+    function openModal(zoneKey){
+      currentZone = zoneKey
+      document.getElementById('modalTitle').textContent = 'Añadir a: ' + zoneKey
+      document.getElementById('modal').style.display = 'flex'
+      // clear inputs
+      document.getElementById('titleInput').value = ''
+      document.getElementById('descInput').value = ''
+    }
+    function closeModal(){ document.getElementById('modal').style.display='none' }
+
+    document.addEventListener('click', (e)=>{
+      const a = e.target.closest('[data-action]')
+      if(a && a.dataset.action === 'open') openModal(a.dataset.key)
+    })
+    document.getElementById('cancelBtn').addEventListener('click', ()=>closeModal())
+
+    document.getElementById('saveBtn').addEventListener('click', ()=>{
+      const role = document.getElementById('roleSelect').value
+      const avatar = document.getElementById('avatarInput').value || '👤'
+      const title = document.getElementById('titleInput').value.trim()
+      const desc = document.getElementById('descInput').value.trim()
+      if(!currentZone){alert('Seleccioná una zona');return}
+      const s = readState()
+      s[currentZone].push({role,avatar,title,desc,ts:Date.now()})
+      saveState(s); render(); closeModal()
+    })
+
+    // export / import
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const s = readState();
+      const dataStr = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(s,null,2));
+      const dl = document.createElement('a'); dl.setAttribute('href',dataStr); dl.setAttribute('download','retro-mario-export.json'); document.body.appendChild(dl); dl.click(); dl.remove();
+    })
+    document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('fileInput').click())
+    document.getElementById('fileInput').addEventListener('change', (e)=>{
+      const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = ()=>{
+        try{ const parsed = JSON.parse(r.result); saveState(parsed); render(); alert('Importación completa') }catch(err){alert('JSON inválido')}
+      }; r.readAsText(f)
+    })
+
+    // small helpers
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    // Populate emoji picker
+    function initEmojiPicker() {
+      const container = document.getElementById('emojiPicker');
+      commonEmojis.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.className = 'emoji-option';
+        btn.textContent = emoji;
+        btn.addEventListener('click', () => {
+          document.getElementById('avatarInput').value = emoji;
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // initial load
+    document.addEventListener('DOMContentLoaded', () => {
+      render();
+      initEmojiPicker();
+    });
+
+    // close modal on background click
+    document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') closeModal() })
+  </script>
+</body>
+</html>
